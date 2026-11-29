@@ -82,6 +82,8 @@ fetch to one site and keep automations running after a failed run; neither appli
 saved fetch approval exists), but the Homebrew formula still carries **2.4.1** — `brew update` then
 `brew outdated opencode` offered nothing, and `brew info` reports 2.4.1 — so CLI and service stay at
 2.4.1 and no upgrade was possible.  Expect the same one-day formula lag seen on 11-25.
+Measured again on 2026-11-30: `formulae.brew.sh` still serves **2.4.1** for `opencode`, so nothing
+had moved in three days and CLI and service remain 2.4.1.
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule
 names it, so nothing to remap); a plugin that follows a version updates itself (every plugin here is

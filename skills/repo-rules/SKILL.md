@@ -773,6 +773,14 @@ repeating it.
   runs a `\mathchoice` whose discarded branches set `\f@size` to the script and scriptscript size,
   so a family built from `\f@size` keeps 5pt for the rest of the document and `\check@mathfonts`
   never restores it, because `\f@size` equals `\glb@currsize` again by the time it looks.
+- **A font selected for the package's own use must leave `\font@name` where the caller put it.**
+  `\selectfont` writes `\font@name` with `\xdef`, so the assignment is global: a resolution that
+  selects a face inside a group restores the family and the size but not that macro, which keeps
+  naming the face it selected.  A package that reads `\font@name` afterwards captures the wrong
+  font — `unicode-math`'s `\setmathfont` asks it which face it selected, probes that face for the
+  italic Latin slots, and leaves every variable at the format's mathcode when the probe fails — so
+  save the macro before the first selection of a resolution and `\cs_gset_eq:NN` it back after the
+  last one, in every place that selects a font for its own use.
 - **Alignment.**  One space between arguments.  A multi-line argument list opens with its brace on
   its own line, one entry per line, padded *inside* the group so the closing braces line up:
   `{ CJK         }`, not `{ CJK }        `.  A run of two or more similar lines aligns the column

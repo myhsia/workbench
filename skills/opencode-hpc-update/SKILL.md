@@ -82,8 +82,17 @@ fetch to one site and keep automations running after a failed run; neither appli
 saved fetch approval exists), but the Homebrew formula still carries **2.4.1** — `brew update` then
 `brew outdated opencode` offered nothing, and `brew info` reports 2.4.1 — so CLI and service stay at
 2.4.1 and no upgrade was possible.  Expect the same one-day formula lag seen on 11-25.
-Measured again on 2026-11-30: `formulae.brew.sh` still serves **2.4.1** for `opencode`, so nothing
-had moved in three days and CLI and service remain 2.4.1.
+Measured on 2026-11-30, later the same day: **v2.4.3** (released 2026-11-29) is out and the Homebrew
+formula has caught up — `brew info opencode` reports 2.4.3, and `opencode --version` and `GET
+/api/info` both report **2.4.3**, so the user upgraded and restarted the service.  Neither 2.4.2 nor
+2.4.3 carries a `Breaking changes` section; their upgrade notes and why they do not apply here: a
+saved "always allow" for a web fetch now scopes to that site (no saved approval exists here);
+automations keep running after a failed run and a shell command past its timeout now fails instead of
+moving to the background (no automation is defined here, and `"automations"` is left at its default);
+sending to an archived session unarchives it (nothing archived); and Plan mode's rules moved into the
+system prompt (the permission rules below still do the enforcement).  Configuration re-checked in the
+same run: one provider `activation: "enabled"`, the same three models, plugins `upkeep` and
+`shell-guard` active.
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule
 names it, so nothing to remap); a plugin that follows a version updates itself (every plugin here is
@@ -209,8 +218,8 @@ Westlake HPC (campus — no proxy):
   shows **no items** — even though the provider works and the session keeps its model.  **Fixed in
   v2.4.1** (2026-11-23, #65793): a config-only provider lists its models without a `/connect` login,
   so the trap and the steps below apply to a service older than that.  Diagnosis and
-  fix (status 2026-11-26: CLI and service both report 2.4.1, the release that carries the fix, so the
-  trap no longer applies here; the picker itself was not re-opened to confirm):
+  fix (status 2026-11-30: CLI and service both report 2.4.3, so the release carrying the fix is
+  running; the picker itself was not re-opened to confirm):
   1. `opencode api get /api/model --header x-opencode-directory:<project>` — if the models are listed
      (with `/api/model/default`, `/api/agent`, `/api/command`, `/api/plugin` all valid too), the
      server is fine and the provider config is not at fault;

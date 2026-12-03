@@ -82,6 +82,21 @@ fetch to one site and keep automations running after a failed run; neither appli
 saved fetch approval exists), but the Homebrew formula still carries **2.4.1** — `brew update` then
 `brew outdated opencode` offered nothing, and `brew info` reports 2.4.1 — so CLI and service stay at
 2.4.1 and no upgrade was possible.  Expect the same one-day formula lag seen on 11-25.
+Measured on 2026-12-03: **v2.4.4** (released 2026-12-03) is out, the Homebrew formula carries it, and
+`opencode --version` and `GET /api/info` both report **2.4.4** — CLI, service and bottle agree.  No
+`Breaking changes` section.  The notes that could have mattered, and the measured reason each does
+not: models now take their recommended API from `models.dev` by default and `recommended_api` is gone
+(our provider declares `@opencode/ai/providers/openai-compatible` itself, and a request through it
+runs); shell truncation now keeps both the start and the end of long output and renames the result
+field `outputPath` to `fullOutputPath` (no plugin or script here reads it; the session store keeps
+the stub, not the path); `experimental.tool.auto` and `experimental.permission.save` managed policy
+actions are new and unused; sending to an archived session no longer unarchives it, reversing the
+2.4.2 note (relevant to `opencode run --archived`, which is what scripted runs use, and now stays
+archived); workspace sandbox confinement was tightened and path case sensitivity is per-OS (watch for
+a shell rule that suddenly refuses a path).  Re-checked in the same run: one provider
+`activation: "enabled"` with key length 51, the same three models, plugins `upkeep` and `shell-guard`
+active, title prompt 2 749 chars, Plan's `edit * deny` still first.
+
 Measured on 2026-11-30, later the same day: **v2.4.3** (released 2026-11-29) is out and the Homebrew
 formula has caught up — `brew info opencode` reports 2.4.3, and `opencode --version` and `GET
 /api/info` both report **2.4.3**, so the user upgraded and restarted the service.  Neither 2.4.2 nor

@@ -1425,6 +1425,14 @@ that changes how text is typeset has to keep working with it on and off.
 - **Share a script, not a path.**  A script used by several repositories takes a data root with a
   working default plus an override flag.  A sibling-relative path baked into the code reads nothing
   when the sibling checkout is absent, and it fails silently.
+- **Maths in a `.docx` is OMML, not MathML.**  Word stores an equation as `m:oMath` in the
+  `…/2006/math` namespace and converts a pasted MathML fragment into that on paste, so a scripted
+  edit writes the OMML directly (a fraction is `m:f` with `m:num`/`m:den`), placed as a sibling of
+  the `w:r` runs inside the paragraph, with the text runs split around it and `xml:space="preserve"`
+  where a run ends in a space.  The root `w:document` normally already declares `xmlns:m`.  Confirm
+  the structure — one `m:oMath`, the runs split, `unzip -t`, an XML parse — because `textutil`
+  reads the file but **drops the equation from its text output**, and there is no LibreOffice on
+  this Mac to render it; the rendering itself is checked by opening the file in Word.
 - **Where to record things.**  General conventions go in the global repository
   (`~/.config/opencode`: `AGENTS.md`, `skills/`, `scripts/`, `opencode.json`), which syncs to
   GitHub.  Project-specific rules go in that project's `AGENTS.md` and `.opencode/skills/`.

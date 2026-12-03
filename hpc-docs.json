@@ -63,8 +63,8 @@
           "title": "Bioinformatics Tools\u00b6"
         },
         "https://hpc.westlake.edu.cn/document/science/en/soft/dev.html": {
-          "bytes": 1577,
-          "hash": "20b0d413d5dd2bedd4ef8147e0a39f61bc42def814d9639f8d9b0fcecfe7f72b",
+          "bytes": 1707,
+          "hash": "e38e504d661d7e6574162679095616b15fff35dbb834405390bf6ced8fd44dce",
           "title": "Programming Languages and Development Tools\u00b6"
         },
         "https://hpc.westlake.edu.cn/document/science/en/soft/env.html": {
@@ -114,7 +114,7 @@
         }
       },
       "sitemap": "https://hpc.westlake.edu.cn/document/science/sitemap.xml",
-      "updated": "2026-11-15"
+      "updated": "2026-12-03"
     }
   }
 }

@@ -93,6 +93,17 @@ sending to an archived session unarchives it (nothing archived); and Plan mode's
 system prompt (the permission rules below still do the enforcement).  Configuration re-checked in the
 same run: one provider `activation: "enabled"`, the same three models, plugins `upkeep` and
 `shell-guard` active.
+Measured on 2026-12-03: **v2.4.4** (released 2026-12-03) is out with no `Breaking changes` section;
+the Homebrew formula still carries **2.4.3** (`brew info opencode`), so `opencode --version` and
+`GET /api/info` stay at 2.4.3 — the one-day formula lag again, nothing to upgrade today.  Its notes
+that could touch this setup and do not: each model's recommended API now comes from `models.dev` by
+default and `recommended_api` is gone (that key is not used here); the `experimental.tool.auto` and
+`experimental.permission.save` managed-policy actions are new (no managed policy is configured); and
+sending to an archived session no longer unarchives it (nothing is archived).  The live model table
+is unchanged from 2026-11-30 — `deepseek-flash`, `glm-flash`, `Qwen` online, the same six offline —
+and `opencode models` lists exactly those three.  Note that `providers.WestlakeHPC` in the current
+schema carries **no `activation` field**; being present is what enables it, so the earlier
+"`activation: "enabled"`" is how `GET /api/provider` reports it, not something `opencode.json` sets.
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule
 names it, so nothing to remap); a plugin that follows a version updates itself (every plugin here is

@@ -204,6 +204,10 @@ warning and lets the commit through.  `--no-verify` is the deliberate bypass.
   labels and page order; every other consumer includes that PDF instead of redrawing it.
 - Document the **page map** in the driver (page 1 the legend bar, page 2 the body, …), so an
   include names a page number and nothing else.
+- **Underlining two strings side by side needs a common depth.** LaTeX's `\underline` puts
+  its rule at the depth of the box it wraps, so a comma or a descender in one of them drops that
+  rule a step below the other; wrap each in `\strut` (`\underline{\strut\texttt{...}}`) so both
+  rules sit on the same baseline-relative depth.
 - Pin labels by a fixed baseline coordinate rather than measuring them from ink, and build the
   legend once and reuse it across the pages of a figure family.
 - **A rounded box keeps its corners circular only when the corner size is in display units.**

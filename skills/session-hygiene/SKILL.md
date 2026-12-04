@@ -417,11 +417,23 @@ outside the session's title goes to a guide session or the global config, not to
 Once the decision is executed, the audit exchange can be pruned **in place**: whole messages only,
 `DELETE FROM session_message WHERE session_id=? AND seq>=? AND seq<?`, one transaction per session,
 after `sqlite3 opencode.db ".backup 'session-backups/<name>.db'"`.  Deleting whole rows edits no
-message JSON and leaves ids, titles and `seq` gaps alone; `session_part` is empty on this store, so
-no cascade is involved, and the app reads messages in `seq` order without requiring contiguity.
+message JSON and leaves ids, titles and `seq` gaps alone, and the app reads messages in `seq` order
+without requiring contiguity.  **Parts live in `session_part`, not in the message row** (measured
+2026-12-04: 13 153 rows, 47 MB on this store, with the message `content` empty), and its
+`message_id` foreign key is `ON DELETE CASCADE` — so run the delete with `PRAGMA foreign_keys=ON`
+(`sqlite3` defaults it **off**), or the parts of the deleted messages stay behind as orphans.
 Verify afterwards: `PRAGMA integrity_check` → `ok`, `select count(*) ... where not json_valid(data)`
+→ 0, `select count(*) from session_part where message_id not in (select id from session_message)`
 → 0, `/api/session/<id>/context` returns 200, and the session's own tail shows the task then the
 single result turn.  An open TUI tab keeps rendering the deleted messages until it is reopened.
+
+**Export assembles the parts, import writes them inline.** `session export` walks `session_part` and
+emits them as the message's `content`; after an import the rebuilt session has **zero**
+`session_part` rows and its content in the message rows.  That is not a loss — it is why a rebuild
+can shrink a session far more than the message bytes suggest (one measured case: 40.35 MB of parts
+plus 2.44 MB of messages became 3.36 MB of messages, and `/context` plus a real send still worked).
+It does mean a pruned rebuild changes the storage shape, so verify with `/context` and a send rather
+than by comparing `sum(length(data))` before and after.
 
 Cost is one full context replay per run, so sequence, do not fan out, unless the step is read-only and
 the user accepts the throttle risk.

@@ -82,8 +82,9 @@ fetch to one site and keep automations running after a failed run; neither appli
 saved fetch approval exists), but the Homebrew formula still carries **2.4.1** — `brew update` then
 `brew outdated opencode` offered nothing, and `brew info` reports 2.4.1 — so CLI and service stay at
 2.4.1 and no upgrade was possible.  Expect the same one-day formula lag seen on 11-25.
-Measured on 2026-12-03: **v2.4.4** (released 2026-12-03) is out, the Homebrew formula carries it, and
-`opencode --version` and `GET /api/info` both report **2.4.4** — CLI, service and bottle agree.  No
+Measured on 2026-12-03: **v2.4.4** (released 2026-12-03) is out; the bottle lagged in the morning
+(`brew info` still 2.4.3) and caught up by the afternoon, when `opencode --version` and
+`GET /api/info` both reported **2.4.4**.  No
 `Breaking changes` section.  The notes that could have mattered, and the measured reason each does
 not: models now take their recommended API from `models.dev` by default and `recommended_api` is gone
 (our provider declares `@opencode/ai/providers/openai-compatible` itself, and a request through it
@@ -108,17 +109,23 @@ sending to an archived session unarchives it (nothing archived); and Plan mode's
 system prompt (the permission rules below still do the enforcement).  Configuration re-checked in the
 same run: one provider `activation: "enabled"`, the same three models, plugins `upkeep` and
 `shell-guard` active.
-Measured on 2026-12-03: **v2.4.4** (released 2026-12-03) is out with no `Breaking changes` section;
-the Homebrew formula still carries **2.4.3** (`brew info opencode`), so `opencode --version` and
-`GET /api/info` stay at 2.4.3 — the one-day formula lag again, nothing to upgrade today.  Its notes
-that could touch this setup and do not: each model's recommended API now comes from `models.dev` by
-default and `recommended_api` is gone (that key is not used here); the `experimental.tool.auto` and
-`experimental.permission.save` managed-policy actions are new (no managed policy is configured); and
-sending to an archived session no longer unarchives it (nothing is archived).  The live model table
-is unchanged from 2026-11-30 — `deepseek-flash`, `glm-flash`, `Qwen` online, the same six offline —
-and `opencode models` lists exactly those three.  Note that `providers.WestlakeHPC` in the current
-schema carries **no `activation` field**; being present is what enables it, so the earlier
-"`activation: "enabled"`" is how `GET /api/provider` reports it, not something `opencode.json` sets.
+Measured on 2026-12-05: **v2.4.5** (released 2026-12-04) is out, the Homebrew formula carries it, and
+`opencode --version` and `GET /api/info` both report **2.4.5**.  No `Breaking changes` section.  The
+notes and why each is inert here: MCP servers now survive dropped connections and the
+`mcp_resilience` flag is gone (no MCP server is configured); with no default model configured,
+`opencode run` without `-m` uses the most recent session's model (every scripted run here passes
+`-s` and inherits that session's model); Anthropic-compatible streams keep unsigned thinking and gain
+`compatibility.requireSignature` (this provider is OpenAI-compatible, so the path is unused); the
+Code Mode catalog lists namespaces and pinned tools with `search` (matches what sessions here see);
+`~/.config/opencode/.opencode` now loads (none exists); an OpenAI-compatible provider without a
+`baseURL` now errors instead of sending the key elsewhere (ours sets `baseURL`); and the shell tool
+honours `cwd` as `workdir`, with bundled ripgrep 16 on the shell `PATH`.  Re-checked in the same run:
+one provider `activation: "enabled"` with key length 51, the same three models, plugins `upkeep` and
+`shell-guard` active.  Note that `providers.WestlakeHPC` in `opencode.json` carries **no `activation`
+field** — being present is what enables it, and `activation: "enabled"` is how `GET /api/provider`
+reports it.
+
+
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule
 names it, so nothing to remap); a plugin that follows a version updates itself (every plugin here is

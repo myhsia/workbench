@@ -1178,9 +1178,14 @@ than a warning.
   every other command, so with it `\keys` and `\oarg` come out as stray braces (write `\opt`, and
   alias it in the driver for the printed history); a port may read `\keys`, `\oarg` and `\marg`
   directly.  The gate regenerates the file and fails on any byte difference, as ctex-kit's
-  `check-changelog.yml` does.  A generator that lives in another repository is either fetched or
-  ported, and then a byte comparison against that repository's own changelogs is the acceptance
-  test; a scheduled job is the only way a change there is noticed.
+  `check-changelog.yml` does.  `docext` ships the shared Lua extractor as a runtime file,
+  `tex/luatex/docext/extract-changes.lua`; load it with
+  `dofile(kpse.find_file("extract-changes.lua", "lua"))` once docext is in TeX Live, or fetch
+  docext's tracked `scripts/extract-changes.lua` until then.  A `build.lua` calls
+  `M.write{ files = …, target = …, output = … }` (or `M.changelog{…}`): the output path is a table
+  field, not `-o`, and `M.main` is only the compatibility command line.  A byte comparison
+  against the source repository's own changelogs is the acceptance test; a scheduled job is the
+  only way a change there is noticed.
 - **`\PrintChanges` reads a `.gls` that l3build will not build.**  `doc.sty` inputs
   `\jobname.gls`, which `makeindex -s gglo.ist` produces from `\jobname.glo`; `l3build` runs that
   step only inside its `for i = 2, typesetruns` loop, so a `latexmk`-driven build with

@@ -125,6 +125,22 @@ one provider `activation: "enabled"` with key length 51, the same three models, 
 field** — being present is what enables it, and `activation: "enabled"` is how `GET /api/provider`
 reports it.
 
+Measured on 2026-12-09 at **v2.4.6** (released 2026-12-08; CLI upgraded that day, service restarted
+the 9th): the Homebrew formula, `opencode --version` and `GET /api/info` all report 2.4.6.  No
+`Breaking changes` section.  The notes and why each is inert here: the `model_speeds` flag, `/speed`,
+`/fast` and the speed selector are removed (unused); audio/video reading and inline media recovery
+are Gemini-native (no such provider); `experimental.server.pair` is a managed-policy action (unused);
+the `classify` Code Mode tool appears only when decision models exist; the Code Mode engine moved to
+`psychoscript` 0.15 (no plugin here scripts Code Mode); and bundled `models.dev` catalogs plus
+`GEMINI_API_KEY`/`GOOGLE_API_KEY` fallbacks do not touch a provider declared in `opencode.json`.
+Re-checked in the same run: three models listed (`deepseek-flash`, `glm-flash`, `Qwen`), plugins
+`upkeep` and `shell-guard` active, `opencode debug agents` loads the title prompt and Plan's
+`edit *` deny, rates 14/14 and docs 22/22 match.
+
+The release list also carries `cli-rs-v0.1.0-preview.*`: `opencode-native`, a Rust terminal client
+that uses the same server, currently a **preview** tested only on Linux x64.  It is not the version
+to install — read the newest non-prerelease `v*` tag, never a `cli-rs-*` one.
+
 
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule

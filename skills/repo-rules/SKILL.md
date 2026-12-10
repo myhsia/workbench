@@ -1179,9 +1179,9 @@ than a warning.
   alias it in the driver for the printed history); a port may read `\keys`, `\oarg` and `\marg`
   directly.  The gate regenerates the file and fails on any byte difference, as ctex-kit's
   `check-changelog.yml` does.  `docext` ships the shared Lua extractor as a runtime file,
-  `tex/luatex/docext/extract-changes.lua`; load it with
-  `dofile(kpse.find_file("extract-changes.lua", "lua"))` once docext is in TeX Live, or fetch
-  docext's tracked `scripts/extract-changes.lua` until then.  A `build.lua` calls
+  `tex/luatex/docext/docext-extract-changes.lua`; load it with
+  `dofile(kpse.find_file("docext-extract-changes.lua", "lua"))` once docext is in TeX Live, or fetch
+  docext's tracked `scripts/docext-extract-changes.lua` until then.  A `build.lua` calls
   `M.write{ files = …, target = …, output = … }` (or `M.changelog{…}`): the output path is a table
   field, not `-o`, and `M.main` is only the compatibility command line.  A byte comparison
   against the source repository's own changelogs is the acceptance test; a scheduled job is the

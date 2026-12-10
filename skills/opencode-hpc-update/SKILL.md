@@ -154,6 +154,17 @@ chat models, 2 serving-only, the same six `offline:!0`.  `oathpass` is **0.4.3**
 latest release according to `.release-state` (`"tag": "v0.4.3"`, checked today), so the plugin had
 nothing to install.
 
+Measured on 2026-12-11: **v2.5.1** is still the newest non-prerelease — the newest tag overall is
+`cli-rs-v0.1.0-preview.5` (2026-12-10), which is the `opencode-native` preview and not for
+installing.  `opencode --version` and `GET /api/info` both report 2.5.1, so CLI, service and formula
+agree.  The live model table (the Vue SPA's `js/app.1794542564887.js`) is unchanged from yesterday:
+three online chat models (`deepseek-flash`, `glm-flash`, `Qwen`), the two serving-only
+`Qwen3-Embedding-8B` and `Qwen3-Reranker-8B`, and the same six `offline:!0` (`deepseek`,
+`deepseek_pro`, `glm-5.2`, `minimax`, `glm`, `gemma`) that must not reappear in the config.  Rates
+14/14 (Yunqi; Yungu has no billing page), docs 22/22, provider `activation: "enabled"` with key
+length 51, and `opencode models` lists the three chat models.  `oathpass` is **0.4.3**, the tag the
+plugin's own `.release-state` recorded today, so there was nothing to install.
+
 The release list also carries `cli-rs-v0.1.0-preview.*`: `opencode-native`, a Rust terminal client
 that uses the same server, currently a **preview** tested only on Linux x64.  It is not the version
 to install — read the newest non-prerelease `v*` tag, never a `cli-rs-*` one.

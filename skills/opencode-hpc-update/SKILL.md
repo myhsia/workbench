@@ -137,6 +137,23 @@ Re-checked in the same run: three models listed (`deepseek-flash`, `glm-flash`, 
 `upkeep` and `shell-guard` active, `opencode debug agents` loads the title prompt and Plan's
 `edit *` deny, rates 14/14 and docs 22/22 match.
 
+Measured on 2026-12-10: **v2.5.1** (released 2026-12-09; v2.5.0 the same day) is the latest, the
+Homebrew formula carries it, and `opencode --version` and `GET /api/info` both report **2.5.1**
+— CLI, service and formula agree.  Neither carries a `Breaking changes` section.  The one upgrade
+note that could have mattered — `plugin.use` now checks what npm actually installs, so a Git or URL
+plugin needs an allow rule naming its exact source — is inert here: the only managed policy is
+`provider.use` denying `opencode`, there is no `plugin.use` rule, and every plugin is a local
+directory (`plugins/upkeep`, `plugins/shell-guard`).  Other changes and why they do not matter: the
+model and agent pickers now follow another client's change (TUI convenience); reverts are cut at the
+reverted message's place (this workflow avoids `/undo` and deletes turns by rebuild); remote MCP
+servers share one pooled connection (none configured); and OpenAI-compatible hosts no longer receive
+a non-string `provider` setting (ours sends a string package id).  Re-checked in the same run: three
+models listed, provider enabled with key length 51, `upkeep` and `shell-guard` active, rates 14/14
+(Yunqi; Yungu has no billing page), docs 22/22, and the Westlake model table unchanged — 3 online
+chat models, 2 serving-only, the same six `offline:!0`.  `oathpass` is **0.4.3**, which is the
+latest release according to `.release-state` (`"tag": "v0.4.3"`, checked today), so the plugin had
+nothing to install.
+
 The release list also carries `cli-rs-v0.1.0-preview.*`: `opencode-native`, a Rust terminal client
 that uses the same server, currently a **preview** tested only on Linux x64.  It is not the version
 to install — read the newest non-prerelease `v*` tag, never a `cli-rs-*` one.

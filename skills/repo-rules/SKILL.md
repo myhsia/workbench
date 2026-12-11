@@ -731,9 +731,16 @@ placed by hand.
   padding in three styles, the gap that is both a picture's `node distance` and a term of a derived
   length, the title's height in its style and in the spring pitch.  The shared value may be a macro
   in `ex`/`em`, but halve it with `/2`, never `.5\macro` — TeX concatenates the digits, so `.5` and
-  `2em` become `.52em`, and the error is a silently misplaced spring.  A colour is named for what it
+  `2em` become `.52em`, and the error is a silently misplaced spring.  A length that takes part in
+  arithmetic must be a register (`\newlength`), not a macro: `3\gap` with `\def\gap{22pt}` reads as
+  `322pt` inside `\dimexpr`, which silently made a full-width strip 27 cm wide where 18 cm was
+  asked for, and the log stays clean because nothing overflowed.  A colour is named for what it
   marks, not for its hue -- `sys`, `bath`, `couple`, `well`, with `light`/`dark` for the shades --
   and the RGB value carries the hue.
+- **A node name is not its centre.**  `\node at (c)` takes a border point of `c` in the direction of
+  the current point; only `(c.center)` is the centre.  A highlight square placed `at (c00)` landed
+  half a cell off its own grid cell, while `at (c00.center)` coincides exactly — and no warning is
+  raised, because the node is exactly where TikZ was asked to put it.
 - **A schematic's ink comes from the model.**  When the drawn curve is a physical potential, plot
   that function rather than tracing a look-alike, and place everything that encodes a quantity — a
   level, a turning point, a band edge — by evaluating the same closed form, so one parameter at the
@@ -1442,6 +1449,22 @@ that changes how text is typeset has to keep working with it on and off.
   the structure — one `m:oMath`, the runs split, `unzip -t`, an XML parse — because `textutil`
   reads the file but **drops the equation from its text output**, and there is no LibreOffice on
   this Mac to render it; the rendering itself is checked by opening the file in Word.
+- **A generated document is tracked as its unpacked tree plus a pinning packer.**  Git cannot review
+  a zip, so a `.docx` (or any OOXML package) is committed as the directory of its parts and rebuilt
+  by a small script; the artifact itself stays gitignored, like any other build output.  The packer
+  must pin what a folder cannot hold — entry order, `date_time` on every entry, `external_attr`,
+  `create_system`, compression method — and expose a `--check` that rebuilds in a temporary
+  directory and compares the bytes; on a Python/zlib upgrade the deflate stream changes while every
+  part still matches, and the check must report that case rather than call it a defect.  Binaries
+  inside the package are **not** tracked: the packer reads them from the generated figures, so
+  regenerating a figure makes `--check` fail until the document is rebuilt — which is the
+  stale-document alarm, not a bug.
+- **Deleting an OOXML part requires deleting its references first.**  `[Content_Types].xml` overrides,
+  the `.rels` entries, `w:footnotePr`/`w:endnotePr` in `settings.xml` and every `w:numPr` in
+  `styles.xml` point into the parts being removed; Word refuses the file as "unreadable content"
+  when one survives, and `unzip -t`, an XML parse and `textutil` all pass because none of them
+  resolves *semantic* references.  Grep the remaining parts for the removed names and element kinds
+  before declaring the file clean.
 - **Where to record things.**  General conventions go in the global repository
   (`~/.config/opencode`: `AGENTS.md`, `skills/`, `scripts/`, `opencode.json`), which syncs to
   GitHub.  Project-specific rules go in that project's `AGENTS.md` and `.opencode/skills/`.

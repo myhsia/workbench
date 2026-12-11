@@ -641,6 +641,14 @@ READMEs, and the changelog; code comments and docstrings; and commit messages.
   (`\contraction` above, `\bcontraction` below), giving explicit rises and pre-args so that all
   pairings sit on one line.  State the thermal variance and occupation explicitly at their point
   of use.
+- **A vertical constant tuned against `\baselineskip` breaks under `\linespread`.**  The space
+  that separates two blocks included one *outer* `\baselineskip` (measured on the Westlake poster,
+  the gap was exactly `\baselineskip − 30pt`), so the fixed tightening left the scaled part of the
+  gap in place: it grew from 22.42 pt at `\linespread{1.0}` to 38.11 pt at 1.3.  Subtract the
+  difference against the design leading (`\dimeval{\f@baselineskip-\baselineskip}`), which survives
+  `\linespread` in `\f@baselineskip`, so the space keeps its 1.0 value and the 1.0 output is
+  unchanged.  Read the block extents from `mutool draw -F trace` rather than from text positions,
+  because the glue is invisible to `stext`.
 - **A CJK character occupies its em box, not its ink.**  When `ascent + descent = units_per_em` the
   box is a one-em square, which is also what a PDF reader selects, so a rule or a highlight that is
   meant to cover a character is `height = 1em` with `depth = descent`, not the height and depth of

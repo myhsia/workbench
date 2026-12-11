@@ -649,6 +649,15 @@ READMEs, and the changelog; code comments and docstrings; and commit messages.
   `\linespread` in `\f@baselineskip`, so the space keeps its 1.0 value and the 1.0 output is
   unchanged.  Read the block extents from `mutool draw -F trace` rather than from text positions,
   because the glue is invisible to `stext`.
+- **A `\newcommand` with a parameter cannot live inside a beamer frame.**  Beamer reads the frame
+  body as an argument, so the `#1` is taken as a parameter of its internal `\iterate` and TeX
+  stops at `\end{frame}` with `! Illegal parameter number in definition of \iterate.` (three
+  times in one poster frame).  Keep `\newsavebox`/`\newcommand` and the style loads in the
+  preamble; `[fragile]` neither helps nor is needed.  To set boxes side by side with their
+  vertical centres on one baseline, measure each with `\sbox` and raise it by
+  `\dimexpr(\dp<box>-\ht<box>)/2\relax`, then scale the row to its column with
+  `\resizebox{\linewidth}{!}{…}`; use fixed `\hspace` gaps, because `\hfill` has zero natural
+  width inside the `\hbox` that `\resizebox` measures and would collapse.
 - **A CJK character occupies its em box, not its ink.**  When `ascent + descent = units_per_em` the
   box is a one-em square, which is also what a PDF reader selects, so a rule or a highlight that is
   meant to cover a character is `height = 1em` with `depth = descent`, not the height and depth of

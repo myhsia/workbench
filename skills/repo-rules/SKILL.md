@@ -657,7 +657,11 @@ READMEs, and the changelog; code comments and docstrings; and commit messages.
   vertical centres on one baseline, measure each with `\sbox` and raise it by
   `\dimexpr(\dp<box>-\ht<box>)/2\relax`, then scale the row to its column with
   `\resizebox{\linewidth}{!}{…}`; use fixed `\hspace` gaps, because `\hfill` has zero natural
-  width inside the `\hbox` that `\resizebox` measures and would collapse.
+  width inside the `\hbox` that `\resizebox` measures and would collapse.  A `tabular` cell is a
+  single line, so `\baselineskip` is **0 pt** inside it: a length computed there (a `\fancyqr`
+  height, a graphic's size) comes out zero, and the failure surfaces far away — `\fancyqr` stops
+  with `Invalid operation fp_to_decimal(inf)`.  Set such lengths before the table, or in the
+  `tikzpicture` node's own group.
 - **A CJK character occupies its em box, not its ink.**  When `ascent + descent = units_per_em` the
   box is a one-em square, which is also what a PDF reader selects, so a rule or a highlight that is
   meant to cover a character is `height = 1em` with `depth = descent`, not the height and depth of

@@ -169,6 +169,12 @@ The release list also carries `cli-rs-v0.1.0-preview.*`: `opencode-native`, a Ru
 that uses the same server, currently a **preview** tested only on Linux x64.  It is not the version
 to install — read the newest non-prerelease `v*` tag, never a `cli-rs-*` one.
 
+Measured on 2026-12-13: nothing moved.  **v2.5.1** is still the newest non-prerelease (2026-12-09;
+`process-daemon-v0.6.1` and `cli-rs-v0.1.0-preview.6` are sub-project tags, not the application),
+the Homebrew formula, `opencode --version` and `GET /api/info` all report 2.5.1, the live model table
+is byte-identical to the 12-11 reading (three chat models, two serving-only, six offline), rates
+14/14 and docs 22/22.
+
 
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule

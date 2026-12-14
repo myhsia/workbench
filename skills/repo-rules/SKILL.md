@@ -691,12 +691,17 @@ placed by hand.
 - **A panel is a node that sizes itself.**  Its box is measured from the body and drawn on the
   background layer, never `(x1,y1) rectangle (x2,y2)`: a rectangle at two corners does not follow
   its content, so the content then has to be positioned by hand to stay inside and to keep a common
-  margin.  `fit` is the short form (`\node[sys panel, fit = (sysbody)] (sys) {};`) while the body's
+  margin.  A box that wraps a *picture* must not inherit a fixed text box: `text height`/`text depth`/`minimum
+  height` set for an equation clipped a spectrum drawn inside the box to a 38 pt-high frame while
+  the content needed 76 pt, and only the pixels show it.  Give such a box its own style with the
+  tint and the padding, and nothing else.
+  `fit` is the short form (`\node[sys panel, fit = (sysbody)] (sys) {};`) while the body's
   position is free, but it centres the box on its body, so two equal boxes around bodies of
-  different height sit at different heights.  When the two panels must share a *height* and a *top*
-  edge, put each body's north edge on one line (`anchor = north west` at `[xshift = \gap]
-  otherbody.north east`) and fit each box around its own body, the shorter one also around one point
-  on the taller body's far edge: `\coordinate (base) at (tallbody.south -| shortbody.west);` then
+  different height sit at different heights.  Panels of different height are the normal case: put
+  each body's north edge on one line (`anchor = north west` at `[xshift = \gap] otherbody.north
+  east`) and fit each box around its own body, spacing them by at least twice the padding or the two
+  boxes touch.  Only when the panels must also share a *height* do you fit the shorter one around one
+  point on the taller body's far edge: `\coordinate (base) at (tallbody.south -| shortbody.west);` then
   `fit = (shortbody) (base)` beside `fit = (tallbody)`.  `fit` then gives the equal height and the
   shared top with no measurement, and places the box, so no `anchor`/`at` is needed.  `(A -| B)`
   takes the x of B and the y of A, which is what keeps that point inside the short panel's width.
@@ -761,6 +766,12 @@ placed by hand.
   colours by their HTML values (`\definecolor{tabred}{HTML}{d62728}`) rather than approximating the
   hue.  A tint or a shade is written where it is used -- `sys!20!white` for a fill, `sys!60!black`
   for an accent -- instead of a named `syslight`/`sysdark`, since the mix states the relation.
+  A *stroke* cannot be given a colour gradient: `left color`/`right color` (and `shading = axis`)
+  on a `\draw` silently paint it black, measured.  Cross-fade instead -- the far colour drawn at
+  full strength, the near colour drawn again over it with `path fading = east`, opaque at the west
+  end and transparent at the east -- so the result is the linear mix of the two (measured within
+  2/255 at the midpoint).  A node's *fill* can be shaded directly (`shading = axis, left color =
+  ..., right color = ...`), because a node fill is a filled path.
   Mixing with black or white cannot raise saturation, so an accent that is more saturated than its
   base hue (a rail at `#912227` against a base of `#e6696f`) loses its vividness when derived: keep
   such a tone explicit, or accept the measured shift.

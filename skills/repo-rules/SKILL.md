@@ -757,7 +757,15 @@ placed by hand.
   `322pt` inside `\dimexpr`, which silently made a full-width strip 27 cm wide where 18 cm was
   asked for, and the log stays clean because nothing overflowed.  A colour is named for what it
   marks, not for its hue -- `sys`, `bath`, `couple`, `well`, with `light`/`dark` for the shades --
-  and the RGB value carries the hue.
+  and the RGB value carries the hue.  When a figure must sit beside a matplotlib one, take its `tab:`
+  colours by their HTML values (`\definecolor{tabred}{HTML}{d62728}`) rather than approximating the
+  hue.  A tint or a shade is written where it is used -- `sys!20!white` for a fill, `sys!60!black`
+  for an accent -- instead of a named `syslight`/`sysdark`, since the mix states the relation.
+  Mixing with black or white cannot raise saturation, so an accent that is more saturated than its
+  base hue (a rail at `#912227` against a base of `#e6696f`) loses its vividness when derived: keep
+  such a tone explicit, or accept the measured shift.
+  hue.  A node filled with `fill opacity` fades its *label* too, since glyphs are filled paths: add
+  `text opacity = 1`, or the chips come out as pale tints while the build stays clean.
 - **A node name is not its centre.**  `\node at (c)` takes a border point of `c` in the direction of
   the current point; only `(c.center)` is the centre.  A highlight square placed `at (c00)` landed
   half a cell off its own grid cell, while `at (c00.center)` coincides exactly — and no warning is

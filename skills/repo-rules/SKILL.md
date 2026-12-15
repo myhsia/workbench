@@ -578,6 +578,15 @@ READMEs, and the changelog; code comments and docstrings; and commit messages.
   over the artwork.  Replacing the five `\onecolumngrid … \twocolumngrid` blocks by `figure*`
   removed every `stuck` warning and placed all five at the correct width.  The grid switch is
   therefore for wide *text* (a `\begin{widetext}`-style block), not for floats.
+- **A derivation note transcribed from slides is `preprint`, not `reprint`.**  Long factorials in a
+  numerator (`\frac{-(-\iu\hbar)^k n_q!}{l!(2-l)!(n_q-l)!}`, the McCoy-type sums) do not fit a
+  `reprint` column: measured on 2026-12-15 with `revtex4-2[jcp]`, a 245 pt column, the same 12-slide
+  source gave **10 overfull displays** in `reprint` (21.6, 75.2, 164.2, 80.8, 77.2, 98.8, 54.7, 1.1,
+  83.1, 52.7 pt) and **0** in `preprint`.  Breaking one inside a 245 pt column needs an
+  in-parenthesis `\times` continuation plus a manual `\Bigl(`/`\Bigr)` pair that spans the `\\` (auto
+  `\ab` cannot), which mangles a product for no gain; the single column is the honest layout for a
+  note that is not a submission.  Report the option change to the user, since the class line is
+  usually theirs.
 
 ## LaTeX source style
 
@@ -1489,6 +1498,17 @@ that changes how text is typeset has to keep working with it on and off.
   the structure — one `m:oMath`, the runs split, `unzip -t`, an XML parse — because `textutil`
   reads the file but **drops the equation from its text output**, and there is no LibreOffice on
   this Mac to render it; the rendering itself is checked by opening the file in Word.
+- **A PDF is not model input, so it is converted through `mutool` and its rendered pages.**  The
+  `read` tool refuses a PDF ("this model does not support pdf input"), poppler is not installed
+  (`pdftotext`/`pdfinfo` are absent, `mutool`/`qpdf`/`gs` are in `/opt/homebrew/bin`), so a paper or
+  slide deck is read twice: `mutool draw -F txt -o p%02d.txt in.pdf` gives the words with glyph
+  order intact, which already fixes most of the math structure, and `mutool draw -r 130 -F png -o
+  pg%02d.png in.pdf` renders each page to an image the model *can* read, which settles the hats,
+  the summation limits and the bracket nesting.  The two are independent readings of the same page:
+  transcribe a line both agree on, and resolve a disagreement against the image.  Measured
+  2026-12-15 on a 12-page deck: the 13-line numerical listing agreed digit for digit, and the two
+  passes differed exactly where a nested subscript should be, the text pass printing `n!"+n#"` for
+  $n_{q1}+n_{p1}$.
 - **A generated document is tracked as its unpacked tree plus a pinning packer.**  Git cannot review
   a zip, so a `.docx` (or any OOXML package) is committed as the directory of its parts and rebuilt
   by a small script; the artifact itself stays gitignored, like any other build output.  The packer

@@ -112,9 +112,10 @@ warning and lets the commit through.  `--no-verify` is the deliberate bypass.
 
 ### Placement of shared code
 
-- A helper used by more than one driver goes to the **top-level `library/`**, parallel to
-  `pltools.py`, as a named module: it is then the single home of its definition (the metric, the
-  loader, the plot primitive) and can be synced to a sibling repository as one file.
+- A helper used by more than one driver goes to the **top-level `library/`** as a named module
+  (`fsutils.py`, `corrmat.py`): it is then the single home of its definition (the metric, the
+  loader, the data contract) and can be synced to a sibling repository as one file.  Plotting code
+  lives in the repository that owns the figure toolchain (`talks/plot/`), not in the data repos.
 - A helper used by exactly one driver **stays in that driver** — a one-off `f"{m}/{n}"` key or a
   scan loop is not worth a library round-trip.
 

@@ -68,9 +68,10 @@ check_repo() {
   # and a README-only commit would otherwise report STALE for ever too.
   local prose_excl=()
   local p
-  for p in context docs README.md; do
+  for p in context docs README.md NCTCC2026/docx; do
     { [ -d "$repo/$p" ] || [ -f "$repo/$p" ]; } && prose_excl+=(":(exclude)$p")
   done
+  prose_excl+=(':(exclude)*.tex' ':(exclude)*.bib')
 
   # `set -u` plus bash 3.2 (the macOS default) cannot expand an empty array, so
   # the optional exclusions use the "expand only if set" idiom.

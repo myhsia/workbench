@@ -345,3 +345,21 @@ so a container-based jail cannot be set up from the account itself.
 | `code rejected` three times | wrong seed or clock drift -- run `oathpass doctor` |
 | `no login node answered` | campus network or the EasyConnect VPN is not up |
 | `master not connected` | expected after `oathpass close`, a reboot, or a network drop; the next command reopens it with one code |
+
+## After a data run (OQS repositories)
+
+A finished cluster run is **not** a release.  In the three OQS code repositories
+(`mkct4oqs`, `dmrg4oqs`, `sh4oqs`) the production data live in the gitignored
+`source/output/data/` tree after transfer; publish them only when the user
+explicitly asks for a new data release:
+
+```bash
+bash tools/release-data.sh --plan       # list A-base_line ... G-linear_quad
+bash tools/release-data.sh --release    # data-YYYYMMDD, separate from bin-*
+bash tools/fetch-data.sh                # retrieve the newest data-* release
+```
+
+Only the seven production scenarios are packed (test prefixes and labelled
+experiment archives excluded), one zip per scenario plus the scan JSONs and
+`SHA256SUMS`.  Selecting by `latest` is wrong (a `bin-*` release can be newer):
+`fetch-data.sh` picks the newest `data-*` tag by publication date.

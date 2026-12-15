@@ -140,8 +140,9 @@ keyword-`=` spacing at commit time (merge/revert commits skipped, fails open whe
 or script is missing).
 
 The hook also holds a manuscript and the talk that presents it together, generically: where a staged
-`context/<name>.tex` has a sibling `context/<name>-talk.tex`, the commit must stage some `*-talk.tex`
-in that directory — the deck or its transcript — or carry `Talk-Reviewed: unchanged, because …`.
+`<name>.tex` has a sibling `<name>-talk.tex` in the same directory (the repository root in `talks`,
+or `context/`), the commit must stage some `*-talk.tex` in that directory — the deck or its
+transcript — or carry `Talk-Reviewed: unchanged, because …`.
 Repositories without such a pair are not checked, so the clause costs nothing elsewhere; it runs
 before the guide gate, because a `Guides-Reviewed:` trailer must never hide a stale talk.  A
 repository that keeps a pair also reports the same state at session start through its session

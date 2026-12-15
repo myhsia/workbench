@@ -10,8 +10,9 @@
 #   Talk-Reviewed: unchanged, because ...
 #
 # Docs-only commits pass the guide gate.  A repository without AGENTS.md and a
-# skill is not checked; one without a context/<name>.tex and <name>-talk.tex
-# pair is not checked for the talk.  --no-verify is the deliberate bypass.
+# skill is not checked; one without a <name>.tex and <name>-talk.tex pair in
+# the same directory (the repository root or context/) is not checked for the
+# talk.  --no-verify is the deliberate bypass.
 set -u
 
 msg_file="${1:-}"
@@ -66,10 +67,11 @@ EOF
   fi
 fi
 
-# A manuscript and its talk move together.  Where a staged context/<name>.tex has
-# a sibling <name>-talk.tex, the commit must also stage a *-talk.tex in that
-# directory -- or say in a trailer why the talk needs no change.  Checked before
-# the guide gate, because a Guides-Reviewed: trailer must not bypass it.
+# A manuscript and its talk move together.  Where a staged <name>.tex has a
+# sibling <name>-talk.tex in its directory (root or context/), the commit must
+# also stage a *-talk.tex in that directory -- or say in a trailer why the talk
+# needs no change.  Checked before the guide gate, because a Guides-Reviewed:
+# trailer must not bypass it.
 missing_talk=""
 while IFS= read -r f; do
   case "$f" in
@@ -87,7 +89,7 @@ while IFS= read -r f; do
   missing_talk="$f"
   break
 done < <(git diff --cached --name-only --diff-filter=ACMR -- \
-           ':(glob)**/context/*.tex' 'context/*.tex')
+           ':(glob)**/*.tex' '*.tex' ':(glob)**/context/*.tex' 'context/*.tex' | sort -u)
 
 if [ -n "$missing_talk" ] && ! grep -qi '^Talk-Reviewed:' "$msg_file"; then
   cat >&2 <<EOF

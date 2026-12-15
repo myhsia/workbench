@@ -131,6 +131,13 @@ warning and lets the commit through.  `--no-verify` is the deliberate bypass.
   whether a stored series starts at order 0 or at order 1 with the zeroth order implied.
 - Operator algebra: put the commutator and metric sign next to the definition, not in a comment
   three call levels away.
+- **A matching (hafnian) sum over an *ordered* kernel cannot group equal factors by type.**  Wick's
+  theorem in an ordered string contracts `i < j` as `Tr[rho A_i A_j]`, which is not the transpose of
+  `Tr[rho A_j A_i]` when the two operators do not commute (`<q p> = i/2` against `<p q> = -i/2`), so
+  two copies of one type at different positions leave different remaining *orders*: grouping them and
+  multiplying by their count is wrong, silently and only from the length where an interleaved repeat
+  first appears (4 and 6 factors agreed, 8 did not, and the moment was off by 10 %).  Recurse over the
+  remaining sequence, memoised on it, and keep the type grouping only for a kernel that is symmetric.
 - **Convert `mpmath` at the boundary.**  Hand values to numpy, scipy and format strings as
   `float()`/`complex()`.  An `mpf` inside a `complex128` array silently makes it `dtype=object`, and
   NumPy 2 then raises `_UFuncOutputCastingError` on the next in-place add, while an f-string raises

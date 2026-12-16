@@ -209,6 +209,10 @@ not the obstacle -- measured on windows-latest with Win32-OpenSSH 9.5p2, a helpe
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back.  Build on top of them; if they cause a problem (a failing build, an overfull box),
   flag it instead of silently undoing.
+- **Retire superseded scripts/tools.**  When a new requirement replaces an existing script or tool,
+  delete the old script and every reference to it (workflows, README, `AGENTS.md`, skills) in the
+  same task.  Consolidate the replacement into one entry point; never leave a legacy script beside
+  the new one, and state the retirement in the commit or guide.
 - **Commit only when asked.**  Leave the user's staging alone; stage by pathspec when committing.
 - **`Guides-Reviewed:` trailer.**  The commit gate in `repo-rules` prescribes one line whenever the
   staged diff changes code, config, CI or output while neither guide changes.  Put it in the commit

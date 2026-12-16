@@ -23,6 +23,10 @@ This file lives in the global repository (`myhsia/workbench`, checked out at
   mirror's sync script, and commit each repository. A copy script copies but does not delete, so a
   renamed or removed shared file is removed in the mirrors by hand; a leftover copy is dead code
   that the guide no longer names.
+- **Retire superseded scripts/tools.** When a new requirement replaces an existing script or tool,
+  delete the old script and every reference to it (workflow, README, `AGENTS.md`, skill) in the same
+  task. Consolidate the replacement into one entry point --- never keep a legacy script beside the
+  new one --- and record the retirement in the commit/guide.
 - **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back. Build on top of them; if they cause a problem (e.g., a compile overfull), flag it

@@ -175,5 +175,13 @@
         }
       }
     }
+  },
+  "mcp": {
+    "servers": {
+      "qwennote": {
+        "type": "remote",
+        "url": "https://minutes.qwennote.cn/mcp"
+      }
+    }
   }
 }

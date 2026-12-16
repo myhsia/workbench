@@ -74,8 +74,16 @@ Pitfalls, each learned the hard way:
   while a session with that id still exists. To keep the id, export, delete the original, then import
   (keep the export and a DB copy until verified); otherwise import under a new id and delete the
   original afterwards.
-- **New message ids.** Reusing `msg_…` ids fails (HTTP 500, no body): local ids are globally unique.
-  Regenerate every top-level message `id`; part ids (e.g. `chatcmpl-tool-…`) are fine unchanged.
+- **New message ids.** Reusing `msg_…` ids fails with HTTP 409, and the CLI reports it as the
+  misleading line `Session already exists` (measured 2026-12-13, 2.5.1): local ids are globally
+  unique. Regenerate every top-level message `id`; part ids (e.g. `chatcmpl-tool-…`) are fine
+  unchanged.
+- **An assistant message's `tokens` must carry `cache` if it carries `tokens` at all.** Writing
+  `"tokens": {"input": 0, "output": 0, "reasoning": 0}` on a synthesised aim/closing message fails
+  the import with a bare HTTP 400 `Bad Request` and no body; the same message imports once `cost`
+  and `tokens` are omitted, which is why the closing shape below has neither. Copied assistant
+  messages are safe only because the runtime always writes `tokens.cache` — normalise a payload
+  that came from elsewhere by adding `{"cache": {"read": 0, "write": 0}}`.
 - **`executed` means provider-executed, not "the tool ran".** Local tools (`shell`, `read`, `write`,
   `edit`, …) must be written with `executed: false` (or the key omitted). With `executed: true` the
   transcript replays the tool result *inside* the assistant message; the OpenAI-Chat and
@@ -97,7 +105,11 @@ Pitfalls, each learned the hard way:
 - **Verify before deleting the original**: `GET /api/session/<id>/context` returns HTTP 200, the
   scan in *Verify a session is encoder-safe* below returns nothing, and a send actually succeeds
   (the encoder only runs on send; opening the session proves nothing). Keep the source until then,
-  then delete it.
+  then delete it. Without curl credentials the two cheap checks are
+  `opencode api session.context --param sessionID=<id>` (prints the replayed context; `opencode api
+  post /api/…` is wrong — the CLI already prefixes `/api`, and the import route lives at
+  `/api/experimental/session/import`), and `opencode run -s <id> --agent build --auto "<prompt>"`
+  for the send.
 - **Omit `info.revert`, do not set it to `null`.** The import schema expects a
   `Session.Revert` object or the key absent; `revert: null` fails with HTTP 400
   `InvalidRequestError: Expected Session.Revert at ["info"]["revert"]`.

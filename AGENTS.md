@@ -331,6 +331,20 @@ permission rule below prompts the user on every shell command that names `oathpa
 `oathpass close`.  The `hpc-cluster` skill carries the workflow, the guarded `run` door, and the
 honest note that the guard is a tripwire rather than a jail.
 
+**Heavy generation goes to the cluster, never the Mac, and the user should not have to ask.**  The
+cluster is free (electricity is not charged on campus), so the question is never cost but whether
+the job is *big enough to matter*: a moment sweep above a handful of orders, a DMRG run, an FSSH
+ensemble, or anything whose working set approaches the machine's RAM belongs there.  The measured
+failure that set this rule: a 25-moment anharmonic run started on this Mac (8 GB, two cases in
+parallel) was still going after **4 h with no output** and 2.3 M pageouts -- it was thrashing, not
+computing -- while the same tree and the same moments finished a 4-case 8-moment smoke run on
+`douwj` in **51 s**.  A job that swaps on the laptop also makes the laptop unusable for the user's
+other work, which is the harm the rule prevents.  The cluster needs its own environment or a frozen
+binary (`~/envs/moments` at Yunqi already carries numpy/scipy/sympy/mpmath/joblib/tqdm), so a run
+that must precede a release transfers the *working tree* rather than waiting for the binary, and
+the harmonic cases serve as the parity check: they must reproduce the stored archive bit for bit
+before the new data is trusted.
+
 State the estimate with the partition in mind: the machine-local default partition (see
 `hpc-job default`; currently `douwj`, the group's own 10-node, 64-core server) is free for a job up
 to its 640 cores, so such a job costs nothing.  Only a request beyond that, or one needing another

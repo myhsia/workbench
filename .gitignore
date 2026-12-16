@@ -7,6 +7,7 @@ bun.lock
 proxy
 service.json
 cli.json
+aliyun.json
 .update-check
 .release-state
 hpc-default

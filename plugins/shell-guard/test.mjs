@@ -3,6 +3,7 @@
 import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { violation, roots } from "./guard.js"
+import { SANDBOX, SHELL, profileText, sandboxRoots, shellQuote, wrapCommand } from "./sandbox.js"
 
 const TMP = join(tmpdir(), "opencode")
 const R = roots(TMP)
@@ -79,3 +80,28 @@ for (const [cmd, base, want] of cases) {
   }
 }
 console.log(bad === 0 ? `all pass (${cases.length} cases)` : bad + " failed")
+
+// Sandbox wrapper checks (pure functions; the OS enforcement itself is
+// verified live in a plan session).
+let sbBad = 0
+const sbCheck = (name, ok) => {
+  if (!ok) {
+    sbBad++
+    console.log("FAIL sandbox:", name)
+  }
+}
+const sroots = sandboxRoots(TMP)
+const prof = profileText(sroots)
+sbCheck("denies network", prof.includes("(deny network*)"))
+sbCheck("denies file-write", prof.includes("(deny file-write*)"))
+sbCheck("allows the temp tree", sroots.includes(TMP))
+sbCheck("allows /tmp", sroots.includes("/tmp") && sroots.includes("/private/tmp"))
+sbCheck("allows the plan dir", sroots.includes(join(homedir(), ".opencode", "plan")))
+sbCheck("profile syntax", prof.startsWith("(version 1)\n") && prof.includes("(allow default)"))
+sbCheck("quote plain", shellQuote("echo hi") === "'echo hi'")
+sbCheck("quote apostrophe", shellQuote("a'b") === "'a'\\''b'")
+const w = wrapCommand("echo hi", "/p/p.sb")
+sbCheck("wrap prefix", w.startsWith("PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0 " + SANDBOX + " "))
+sbCheck("wrap shell", w.includes("/bin/zsh -c 'echo hi'") || w.includes(SHELL + " -c 'echo hi'"))
+sbCheck("wrap profile", w.includes("-f '/p/p.sb'"))
+console.log(sbBad === 0 ? "sandbox all pass" : sbBad + " sandbox failed")

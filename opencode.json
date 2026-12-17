@@ -94,7 +94,6 @@
           "{env:TMPDIR}opencode/**": "allow",
           "/private{env:TMPDIR}opencode/**": "allow"
         },
-        "bash": "allow",
         "task": {
           "*": "deny",
           "explore": "allow"
@@ -108,7 +107,6 @@
           "{env:TMPDIR}opencode/**": "allow",
           "/private{env:TMPDIR}opencode/**": "allow"
         },
-        "bash": "allow",
         "task": "deny"
       }
     }

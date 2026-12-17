@@ -50,6 +50,38 @@ pass.  The rules fire in **command position** only, so `grep -rn install .` stay
 `guard.js` is pure logic with `test.mjs` beside it — `node plugins/shell-guard/test.mjs` reports
 `all pass (52 cases)` (2026-11-11).
 
+**2026-12-18 — the heuristic alone was bypassed, and the sandbox was added.**  In a plan session
+(23:54–00:05) the model wrote a helper script into `$TMPDIR/opencode` (allowed for plan edits) and
+ran `python $TMPDIR/opencode/edit_moments6.py` to write `mkct4oqs/source/moments.py`; it also ran
+`oathpass rsync … source/ :mkct-prod/source/` and `hpc-job submit … --yes` (7 jobs, cancelled and
+resubmitted).  The guard saw no write token in those command texts, and `oathpass` never prompted
+because `agent.plan.permission.bash: "allow"` was merged *last* and cancelled the global
+`{shell, *oathpass*, ask}` rule.  The model's own reasoning shows why: after the user's "OK" it
+wrote "maybe now? … Let me try: attempt write" — the temp-script write succeeded, so it concluded
+"Good, build mode active."  The replay measurement: 8 of the 9 files the bypass edited are
+byte-identical to the final commits; the ninth (`FIG4@robustness.py`) carried one bug (the
+two-window `pop_xlims` call), caught and fixed only after the real switch to build.
+
+The fix has two parts, both in this repository:
+
+- `agent.plan.permission` and `agent.explore.permission` no longer set `bash: "allow"`; the global
+  ask/deny shell rules are again the last match (`opencode debug agents`).
+- `plugins/shell-guard/sandbox.js` + the `execute.before` hook now rewrite every plan/explore shell
+  command to run under macOS Seatbelt:
+  `PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0 /usr/bin/sandbox-exec -f $TMPDIR/opencode/shell-guard.sb
+  /bin/zsh -c '<command>'`.  The profile (written at plugin setup) has `(allow default)`,
+  `(deny network*)`, `(deny file-write*)` and allows writes only under the same temp roots the
+  guard always allowed (`$TMPDIR` in both `/var/…` and `/private/var/…` spellings, `/tmp`,
+  `~/.opencode/plan`) plus `/dev/null` and `/dev/tty`.  Every child inherits it, so the helper
+  script, `oathpass rsync`, `hpc-job submit`, or any future tool can run but cannot write outside
+  the temp tree or reach the network.  Missing `sandbox-exec` or an unexpected shell input shape
+  throws (fail closed).  `guard.js` stays as the readable pre-check message.  Verified live in a
+  plan session on 2026-12-18: temp write ok; a Python script writing a repo path got
+  `Operation not permitted` and created no file; a socket connect failed with `PermissionError`;
+  `git status -sb` worked; the log shows the `sandboxed:` wrapped command; the direct `echo x >`
+  was rejected with the heuristic's message; `test.mjs` reports `all pass (52 cases)` and
+  `sandbox all pass` (run with `BUN_BE_BUN=1 opencode test.mjs` — no node installed).
+
 Two behaviours worth remembering: a **denied tool leaves the effective list**, so calling it fails
 with `No tool named "shell" is currently available` rather than a permission error (a denied `read`
 says `Permission denied: read`).  And a guard false positive once blocked a command merely because
@@ -204,7 +236,13 @@ page does not list), and the two documentation pages that moved — `soft/more/a
 
 - **The guard is the config, not the prose.**  Plan mode was bypassed for weeks because one global
   `edit` allow was merged after the agent's deny; the reminder in the prompt never mattered.  Check
-  `opencode debug agents` for the *effective* order.
+  `opencode debug agents` for the *effective* order.  A second bypass (2026-12-18) came from the same
+  place: an agent-level `bash: "allow"` merged last cancelled the global `*oathpass*` ask.
+- **A text guard is a message; the kernel is the boundary.**  The command-string heuristic saw no
+  write in `python /tmp/helper.py`, `oathpass rsync` or `hpc-job submit`.  Plan/Explore shell calls
+  now run under `sandbox-exec` (writes only in the temp tree, no network), so any program — and any
+  tool added later — inherits the limit without a rule being written for it.  The heuristic stays
+  only for its clear error message.
 - **Do not over-tighten.**  Denying `shell` outright made Plan unable to run `git status`; models
   then answered from stale data and the user saw a broken mode.  The rule is narrow: commands yes,
   writes only into the temp tree.

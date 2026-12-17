@@ -77,31 +77,53 @@ belongs in the commit scope, not the title.
 
 ## Plan mode
 
-Plan mode is enforced by the permission rules, not by the prompt that announces it.  The rule is
-narrow: **Plan cannot write in the working repository or in the config repository**
-(`~/.config/opencode`); everywhere else is allowed.  `agent.plan` and `agent.explore` implement it
-by allowing `edit` only under `$TMPDIR/opencode` and (for plan) `~/.opencode/plan` and denying it
-elsewhere, and by limiting `subagent` to the read-only `explore`.  The config names those roots as
+Plan mode is enforced by the permission rules and the OS sandbox, not by the prompt that announces
+it.  The rule is narrow: **Plan cannot write in the working repository or in the config repository
+(`~/.config/opencode`) and cannot reach the network**; writes are allowed only in the temporary
+tree (`$TMPDIR/opencode`, and `~/.opencode/plan` for plan).  `agent.plan` and `agent.explore`
+implement the first half by allowing `edit` only under those roots and denying it elsewhere, and by
+limiting `subagent` to the read-only `explore`.  The config names the roots as
 `{env:TMPDIR}opencode/**` and `{env:HOME}/.opencode/plan/**`, so no machine id is committed; macOS
 spells the same temp tree both `/var/folders/…` and `/private/var/folders/…`, and both are listed
-because the matcher compares strings.  So a Plan session probes by copying into `$TMPDIR/opencode`
-and working there, never by writing in place.  Shell is path-blind — its permission resource is the
-command text, not the working directory — so `plugins/shell-guard` rejects a command that would
-write outside the allowed roots: `>`, `tee`, `sed -i`, `perl -i`, `rm`, `mv`, `cp`, `rsync`,
-`install`, `mkdir`, `touch`, `chmod`, `ln`, `truncate`, `dd of=…`, `find … -delete`,
-`tar -x`/`unzip`, `curl -o`/`wget -O`, git history or worktree commands (`add|commit|push|reset|
-checkout|switch|apply|mv|rm|stash|clean|restore|am|worktree|submodule|gc|notes|lfs|…`), the build
-writes (`l3build`, `tlmgr`, `latexmk`, `bibtex`, `makeindex`), and Python writes (`open(…,'w')`,
-`.write(`, `os.remove|unlink|rename|replace|makedirs|mkdir|rmdir`, `shutil.rmtree|move|copy*`,
-`Path.unlink|mkdir|rmdir|touch`, `np.save*`, `.tofile(`, `.to_csv(`).  It is a heuristic on purpose:
-the word rules fire only in **command position** (start, after `;`/`&`/`|`/`(`, or after
-`sudo`/`env`/`nohup`/`time`/`command`/`exec`/`xargs`), so `grep -rn install .` and
-`grep -n 'perl -i' notes.txt` stay allowed, while a read-only command that *contains* such a call in
-its own text — `node -e "…os.remove(…)"` — is still refused, and an unrecognised wrapper
-(`foo rm x`) is not seen.  Check `opencode debug agents` when in doubt, and `node test.mjs` in the
-plugin directory for the rule set itself.  Since the shell remains available, re-run a check rather
-than quoting a result from before the switch.  A denied `read` says `Permission denied: read`; a
-guard rejection names the reason and the directory.
+because the matcher compares strings.  Neither agent block carries `bash: "allow"` any more: it was
+merged last and silently overrode the global `*oathpass*` ask rule (found by a bypass on 2026-12-18;
+`opencode debug agents` now ends `plan`/`explore` with the ask rule as the last shell match).
+
+Shell is path-blind — its permission resource is the command text, not the working directory — so
+`plugins/shell-guard` applies two layers to every plan/explore shell call:
+
+- **OS sandbox (the enforcement).** The `execute.before` hook rewrites each command into
+  `PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0 /usr/bin/sandbox-exec -f <profile> /bin/zsh -c
+  '<command>'`, with the Seatbelt profile written at plugin setup to
+  `$TMPDIR/opencode/shell-guard.sb`.  The profile allows everything by default and then denies
+  `file-write*` outside the temp roots (`$TMPDIR`, `/tmp`, `~/.opencode/plan`, both `/var/…` and
+  `/private/var/…` spellings; plus `/dev/null`, `/dev/tty`) and denies `network*`.  The child
+  process tree inherits it, so a helper script (`python $TMPDIR/opencode/edit.py`), `oathpass
+  rsync`, `hpc-job submit`, `ssh`, `latexmk` — anything, including tools that do not exist yet —
+  cannot write outside the temp tree or reach the network.  If `/usr/bin/sandbox-exec` is missing
+  or the shell input shape is not the expected `{command, …}` object, the hook throws (fail closed).
+  A refusal from the kernel reads `operation not permitted`.
+- **Text heuristic (the readable message).** `guard.js` still pre-checks a command that would
+  write outside the allowed roots and rejects it with `plan may not modify files in <dir>: <reason>`:
+  `>`, `tee`, `sed -i`, `perl -i`, `rm`, `mv`, `cp`, `rsync`, `install`, `mkdir`, `touch`, `chmod`,
+  `ln`, `truncate`, `dd of=…`, `find … -delete`, `tar -x`/`unzip`, `curl -o`/`wget -O`, git history
+  or worktree commands (`add|commit|push|reset|checkout|switch|apply|mv|rm|stash|clean|restore|am|
+  worktree|submodule|gc|notes|lfs|…`), the build writes (`l3build`, `tlmgr`, `latexmk`, `bibtex`,
+  `makeindex`), and Python writes (`open(…,'w')`, `.write(`, `os.remove|unlink|rename|replace|
+  makedirs|mkdir|rmdir`, `shutil.rmtree|move|copy*`, `Path.unlink|mkdir|rmdir|touch`, `np.save*`,
+  `.tofile(`, `.to_csv(`).  The word rules fire only in **command position** (start, after
+  `;`/`&`/`|`/`(`, or after `sudo`/`env`/`nohup`/`time`/`command`/`exec`/`xargs`), so
+  `grep -rn install .` and `grep -n 'perl -i' notes.txt` stay allowed, while a read-only command
+  that *contains* such a call in its own text — `node -e "…os.remove(…)"` — is still refused, and
+  an unrecognised wrapper (`foo rm x`) is not seen by the heuristic (the sandbox still stops the
+  write).  The heuristic is deliberately narrow: it is a message, not the boundary.
+
+Check `opencode debug agents` when in doubt; `test.mjs` in the plugin directory covers
+`guard.js`/`sandbox.js` — with `node`, or `BUN_BE_BUN=1 opencode test.mjs` when only the bundled Bun
+is present (reports `all pass (52 cases)` and `sandbox all pass`).  Since the shell remains
+available, re-run a check rather than quoting a result from before the switch.  A denied `read` says
+`Permission denied: read`; a guard rejection names the reason and the directory; a sandbox refusal
+is `operation not permitted`.
 
 ## Orchestrating other sessions
 

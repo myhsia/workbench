@@ -30,28 +30,37 @@ Westlake runs two clusters, and they are separate machines with separate
 credentials, partition sets and prices.  `oathpass` holds one profile per
 (cluster, user) pair, and `hpc-job` reads the same selection:
 
-- `Yunqi` — `hpc.westlake.edu.cn`, the campus this machine already used; its
-  partition table was scanned on 2026-11-16 and rates are ¥0.02–0.15/core-hour.
-- `Yungu` — `10.28.1.66`, **scanned 2026-11-16**.  Its partitions are `test`
+- **`Yungu` — the default campus** (`10.28.1.66`, scanned 2026-11-16).  Its partitions are `test`
   (45 nodes x 192 cores, Slurm's default), `testf` (10 x 192), `test-intel`
   (20 x 96), `l40s` (6 x 112 + 48 GPUs) and **`douwj`** (5 x 64, group-only,
-  **free**, the default here).  **Yungu publishes no billing page**, so only
+  **free**, its default partition).  **Yungu publishes no billing page**, so only
   `douwj` has a rate; the other four are unpriced and `hpc-job` refuses to cost
   them (`--yes` is needed to submit there, and the cap cannot be enforced).  The
   documentation reachable inside Yungu describes Yunqi's hardware at different
   prices — do not price a Yungu job from it.
+- `Yunqi` — `hpc.westlake.edu.cn`, **the fallback**, larger and busier; its
+  partition table was scanned on 2026-11-16 and rates are ¥0.02–0.15/core-hour.
+  Its `douwj` is 10 nodes x 64 cores.
+
+Use **Yungu first**; pass `--profile Yunqi` only when Yungu is not enough (a job
+wider or larger than it offers) or when its queue is too long, and say why in
+the report.
 
 ```bash
-oathpass --profile Yungu otp        # that campus's code
-oathpass --profile Yungu run ls     # that campus's session
-oathpass profiles                   # what exists, and which is the default
-hpc-job cost --profile Yungu -c 64 --time 02:00:00
+oathpass otp                         # Yungu: the default, no flag needed
+oathpass --profile Yunqi otp         # the fallback, named explicitly
+oathpass profiles                    # what exists, and which is the default
+oathpass profiles --default NAME     # move the default (the `default` key)
+hpc-job cost -c 64 --time 02:00:00   # Yungu, partition douwj, 0.00
 ```
 
-Selection order is `--profile`, then `$OATHPASS_PROFILE`, then the config's
-`default`.  Each profile has its own master socket and its own default
-partition (`~/.config/opencode/hpc-default`, keyed by profile).  A partition
-name valid on one campus is refused on the other.
+Selection is `--profile`, then `$OATHPASS_PROFILE`, then the `default` key in
+`~/.config/oathpass/config.json` (currently `Yungu`) -- never the order of the
+profiles in the file.  Each profile has its own master socket, and its own
+default partition (`~/.config/opencode/hpc-default`, keyed by profile; `douwj`
+on both campuses).  `hpc-job` prints the campus and its source
+(`campus  Yungu  (from oathpass default)`).  A partition name valid on one
+campus is refused on the other.
 
 ## Partitions and QoS
 

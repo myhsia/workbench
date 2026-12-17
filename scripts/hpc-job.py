@@ -72,17 +72,21 @@ def oathpass_default_profile():
 
 
 def select_campus(rates, options):
-    """--profile, then $OATHPASS_PROFILE, then oathpass's own default."""
+    """--profile, then $OATHPASS_PROFILE, then oathpass's own `default` key."""
     profiles = rates["profiles"]
-    wanted = options.get("--profile") or os.environ.get("OATHPASS_PROFILE") \
-        or oathpass_default_profile()
-    if wanted is None and len(profiles) == 1:
-        wanted = next(iter(profiles))
-    if wanted is None:
+    if options.get("--profile"):
+        wanted, source = options["--profile"], "--profile"
+    elif os.environ.get("OATHPASS_PROFILE"):
+        wanted, source = os.environ["OATHPASS_PROFILE"], "OATHPASS_PROFILE"
+    elif oathpass_default_profile():
+        wanted, source = oathpass_default_profile(), "oathpass default"
+    elif len(profiles) == 1:
+        wanted, source = next(iter(profiles)), "the only campus"
+    else:
         die("no campus chosen -- pass --profile NAME (have: " + ", ".join(profiles) + ")")
     if wanted not in profiles:
         die(f"no campus '{wanted}' in {RATES} -- have: " + ", ".join(profiles))
-    return wanted, profiles[wanted]
+    return wanted, profiles[wanted], source
 
 
 def parse_time(text):
@@ -314,9 +318,9 @@ def default_partition(campus_name):
     return (name, DEFAULT_PARTITION_FILE) if name else (None, None)
 
 
-def print_partition(campus_name, only, source):
+def print_partition(campus_name, only, source, campus_source = "?"):
     """Which campus, and which partition it is pinned to, and why."""
-    print(f"campus     {campus_name}")
+    print(f"campus     {campus_name}  (from {campus_source})")
     if only:
         print(f"partition  {only}  (from {source})")
 
@@ -343,7 +347,7 @@ def warn_unverified(campus_name, campus):
 def cmd_default(rates, argv):
     """Show or set the machine-local default partition, per campus."""
     options, rest = split_options(argv)
-    campus_name, campus = select_campus(rates, options)
+    campus_name, campus, campus_source = select_campus(rates, options)
     if not rest:
         only, source = default_partition(campus_name)
         print(f"campus     {campus_name}")
@@ -395,7 +399,7 @@ def cmd_cost(rates, argv):
     options, rest = split_options(argv)
     if rest:
         die(f"unexpected argument '{rest[0]}'")
-    campus_name, campus = select_campus(rates, options)
+    campus_name, campus, campus_source = select_campus(rates, options)
     cores, hours, efficiency, limit, max_cores, qos, only, source = resolve(
         campus, campus_name, options)
     if qos:
@@ -406,7 +410,7 @@ def cmd_cost(rates, argv):
         qos_source = "best available"
     chosen, cheapest, over = choose(plans, limit, bool(options.get("--cheap")))
     print(f"job        {cores} cores, up to {hours:.2f}h, efficiency {efficiency:.2f}\n")
-    print_partition(campus_name, only, source)
+    print_partition(campus_name, only, source, campus_source)
     print_qos(campus, qos, qos_source)
     warn_unverified(campus_name, campus)
     print_table(plans, chosen, cheapest)
@@ -448,14 +452,14 @@ def job_id_ok(value):
 
 def cmd_list(rates, argv):
     options, _rest = split_options(argv)
-    campus_name, _campus = select_campus(rates, options)
+    campus_name, _campus, _source = select_campus(rates, options)
     return remote('squeue -u "$USER" -o "%.8i %.20j %.9T %.11M %.5D %R"',
                   campus_name = campus_name).returncode
 
 
 def cmd_show(rates, argv):
     options, rest = split_options(argv)
-    campus_name, _campus = select_campus(rates, options)
+    campus_name, _campus, _source = select_campus(rates, options)
     if not rest or not job_id_ok(rest[0]):
         die("show needs a numeric job id")
     command = (f"sacct -j {rest[0]} --noheader --format=JobID%20,JobName%24,State%12,"
@@ -465,7 +469,7 @@ def cmd_show(rates, argv):
 
 def cmd_log(rates, argv):
     options, rest = split_options(argv)
-    campus_name, _campus = select_campus(rates, options)
+    campus_name, _campus, _source = select_campus(rates, options)
     if not rest or not job_id_ok(rest[0]):
         die("log needs a numeric job id")
     return remote(f"cat jobs/slurm-{rest[0]}.out", campus_name = campus_name).returncode
@@ -473,7 +477,7 @@ def cmd_log(rates, argv):
 
 def cmd_cancel(rates, argv):
     options, rest = split_options(argv)
-    campus_name, _campus = select_campus(rates, options)
+    campus_name, _campus, _source = select_campus(rates, options)
     if not rest or not job_id_ok(rest[0]):
         die("cancel needs a numeric job id")
     return remote(f"scancel {rest[0]}", campus_name = campus_name).returncode
@@ -481,7 +485,7 @@ def cmd_cancel(rates, argv):
 
 def cmd_shell(rates, argv):
     options, _rest = split_options(argv)
-    campus_name, _campus = select_campus(rates, options)
+    campus_name, _campus, _source = select_campus(rates, options)
     options, rest = split_options(argv)
     if "--time" not in options:
         die("--time is required: no interactive session without a wall-clock limit")
@@ -527,7 +531,7 @@ def cmd_submit(rates, argv):
     if not rest:
         die("submit needs a script")
     script = rest[0]
-    campus_name, campus = select_campus(rates, options)
+    campus_name, campus, campus_source = select_campus(rates, options)
     cores, hours, efficiency, limit, max_cores, qos, only, source = resolve(
         campus, campus_name, options)
     if qos:
@@ -537,7 +541,7 @@ def cmd_submit(rates, argv):
         qos, plans = auto_qos(campus, only, cores, hours, efficiency, max_cores)
         qos_source = "best available"
     chosen, cheapest, over = choose(plans, limit, bool(options.get("--cheap")))
-    print_partition(campus_name, only, source)
+    print_partition(campus_name, only, source, campus_source)
     print_qos(campus, qos, qos_source)
     warn_unverified(campus_name, campus)
     print_table(plans, chosen, cheapest)
@@ -677,9 +681,9 @@ def selftest():
         os.environ.pop("OATHPASS_PROFILE", None)
         os.environ.pop("HPC_PARTITION", None)
         os.environ["OATHPASS_PROFILE"] = "Yungu"
-        name, _ = select_campus(rates, {})
+        name, _, _ = select_campus(rates, {})
         check("campus: $OATHPASS_PROFILE wins", name, "Yungu")
-        name, _ = select_campus(rates, {"--profile": "Yunqi"})
+        name, _, _ = select_campus(rates, {"--profile": "Yunqi"})
         check("campus: --profile beats the env", name, "Yunqi")
 
         # scaling is opt-in: resolve() must not widen a job on its own

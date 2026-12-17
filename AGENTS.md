@@ -355,6 +355,15 @@ to its 640 cores, so such a job costs nothing.  Only a request beyond that, or o
 node type, goes to a paid partition -- and then the tool refuses unless the partition is named
 explicitly (`-p`), so a cost is never entered silently.
 
+**Yungu is the default campus; Yunqi is the fallback.**  The choice is the `default` key in
+`~/.config/oathpass/config.json` (not the order of the profiles), currently `Yungu`, and both
+`oathpass` and `hpc-job` follow it: a command with no `--profile` lands on Yungu.  Sessions use Yungu
+first, and turn to Yunqi only when Yungu genuinely is not enough (a job wider or larger than Yungu
+offers) or when its queue is too long -- Yunqi is the busy cluster, so it is not used "just because",
+and a session that passes `--profile Yunqi` says so and why in its report.  `hpc-job` prints the
+campus and where it came from (`campus  Yungu  (from oathpass default)`), so a silent switch is
+visible.
+
 ## Keeping these rules current
 
 Whenever a session in **any** repository establishes a convention that is not specific to that

@@ -175,6 +175,24 @@ the Homebrew formula, `opencode --version` and `GET /api/info` all report 2.5.1,
 is byte-identical to the 12-11 reading (three chat models, two serving-only, six offline), rates
 14/14 and docs 22/22.
 
+Measured on 2026-12-19: **v2.6.4** (released 2026-12-18; 2.6.0 on 12-17) is the newest
+non-prerelease, but the Homebrew formula still carries **2.5.1** — `brew info opencode` reports
+2.5.1 and `brew list --versions` has 2.5.1 installed — while `opencode --version` and `GET
+/api/info` both report 2.5.1, so CLI and service agree and no upgrade is possible yet.  v2.6.0
+does carry a `Breaking changes` section; none of it touches this headless CLI setup: the Rune
+desktop/Web-UI rewrite, retired `beta` desktop channel, removed desktop env vars and the Web UI
+cookie-free pairing / newer-browser requirement concern the GUI, which is not used here (no GUI
+plugin, plugins are local `upkeep` and `shell-guard` with the `server` entrypoint, kept); the
+context-cap changes are for Claude and OpenAI keys (provider is Westlake); Console workspace
+config defaults have no Console; automations timeout, Code Mode `shellID`/`pid` omission,
+SQLite forward-only migration and the SSE4.2/AVX installer floor (this is an Apple Silicon Mac)
+likewise do not apply.  2.6.1–2.6.4 carry no `Breaking changes`.  Config re-checked in the same
+run: provider `WestlakeHPC` enabled with key length 51, `opencode models` lists `deepseek-flash`,
+`glm-flash`, `Qwen`, plugins `upkeep` and `shell-guard` active, Plan's `edit *` deny still first,
+and the new global skill `tikz-figures` is present.  The Westlake model list was refreshed by the
+upkeep plugin (three online chat models, the same six offline; the two serving-only entries
+skipped).  `oathpass` release check was not in this run's context.
+
 
 The v2.4.0 upgrade notes
 that touch this setup and why they do not: the image tool is now `generate_image` (no permission rule

@@ -393,7 +393,9 @@ Whenever a session in **any** repository establishes a convention that is not sp
 project — a coding style, a commit/PR rule, a LaTeX style, a tool workflow, a pitfall — record it
 here or in the matching global skill as part of the same task, then commit and push this repository
 (`myhsia/workbench`, checked out at `~/.config/opencode`).  Check every time; never leave a general
-rule trapped in a project guide.
+rule trapped in a project guide.  TikZ figure conventions live in the `tikz-figures` skill, not in
+a project guide; a new figure requirement (layout, colour, width, naming) amends that skill in
+the same task.
 
 The daily upkeep check is `~/.config/opencode/scripts/update-due.sh`; the guide freshness check is
 `~/.config/opencode/scripts/guides-due.sh` (both used in "At session start").

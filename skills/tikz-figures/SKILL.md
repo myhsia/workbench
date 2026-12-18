@@ -1,6 +1,6 @@
 ---
 name: tikz-figures
-description: Drawing schematics, workflow diagrams and plots as standalone LaTeX/TikZ figures — module and panel architecture, layout patterns, colour and line conventions, house formatting, measured pgf traps, and verification.
+description: Use when drawing or editing a chart, plot, schematic, workflow diagram or any figure in LaTeX/TikZ — module and panel architecture, layout patterns, colour and line conventions, house formatting, measured pgf traps, and trace verification.
 license: MIT
 compatibility: opencode
 metadata:
@@ -231,3 +231,6 @@ are `talks/figures/spin-boson4oqs.tex` (module schematic) and `talks/figures/wor
   its creation commit (`git filter-repo --path-rename old:new --replace-text <file>`, then
   `git push --force-with-lease`, after `git bundle`); the procedure is in `repo-rules` (§ History
   rewrite and rollback bundles).
+
+When a new requirement for a figure is raised, amend this skill (rule plus its measured reason) in
+the same task, not a project guide.

@@ -61,6 +61,9 @@ are `talks/figures/spin-boson4oqs.tex` (module schematic) and `talks/figures/wor
   strip 27 cm wide where 18 was asked for.  Likewise `2\rimx` with `\def\rimx{.6}` becomes `2.6cm`,
   and `.5\titleh` becomes `.52em` (TeX concatenates the digits) — write `\rimx cm + \rimx cm` and
   `\titleh/2`.  `\dimexpr … \relax` → `\dimeval{…}` (no padded braces).
+- A value two places share (a padding in three styles, a gap that is both a picture's `node distance`
+  and a term of a derived length, a title's height in its style and in a spring pitch) is declared
+  once.
 - Sizes scale with the font where the box holds text: gaps in `ex` (vertical) and `em`
   (horizontal), `inner sep` 3 pt (natural) or 6 pt (double), never a converted decimal like `1.1em`.
   A gap that is `ex`/`em` must be set **inside `\sffamily` in the body** — an `ex` in the preamble
@@ -99,6 +102,10 @@ are `talks/figures/spin-boson4oqs.tex` (module schematic) and `talks/figures/wor
   the same silent 1 pt box (probe it, do not assume).
 - **A label that belongs to a module's drawing sits at the call site**
   (`{\spectral} node [ below left ] at (spec.north east) {Ohmic};`).
+- **A style that differs from another only by colour is not a second style**: keep one and write the
+  colour at the call site (`\node [ block, draw = sys,  fill = sys!20!white ]`), so `\tikzset`
+  lists each shape once; align the short (`sys`, 3) and long (`bath`, 4) call-site values so the
+  following key stays in its column, and let the closing `]` land where the alignment puts it.
 
 ## Layout patterns
 

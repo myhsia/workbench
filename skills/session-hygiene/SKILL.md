@@ -84,6 +84,10 @@ Pitfalls, each learned the hard way:
   and `tokens` are omitted, which is why the closing shape below has neither. Copied assistant
   messages are safe only because the runtime always writes `tokens.cache` — normalise a payload
   that came from elsewhere by adding `{"cache": {"read": 0, "write": 0}}`.
+- **A `synthetic` message carrying `"description": null` fails the import** with the same bare
+  HTTP 400 and no body; `metadata: {}` is accepted. Omit the key when there is no description
+  (measured 2026-12-18 on 2.5.1: copying a `description: null` field from an export made the whole
+  payload fail; dropping the key imported it).
 - **`executed` means provider-executed, not "the tool ran".** Local tools (`shell`, `read`, `write`,
   `edit`, …) must be written with `executed: false` (or the key omitted). With `executed: true` the
   transcript replays the tool result *inside* the assistant message; the OpenAI-Chat and

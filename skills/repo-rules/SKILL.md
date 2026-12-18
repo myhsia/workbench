@@ -256,6 +256,9 @@ warning and lets the commit through.  `--no-verify` is the deliberate bypass.
 - A plugin hook payload may not carry the session directory; a `process.cwd()` fallback silently
   pins the first directory, so state the limitation where the hook is written, not only in a
   review note.
+- `curl -f --retry 3` can exit 0 on a persistent HTTP 404 with curl 8.14.1 (the `-f` error is
+  printed but the retry path returns success); do not rely on it to fail a build.  Use
+  `curl -f -L --output` without `--retry`, and still check the exit status and a pinned hash.
 
 ### Distribution binaries (PyInstaller on CI)
 

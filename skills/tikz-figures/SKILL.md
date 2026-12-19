@@ -202,6 +202,18 @@ are `talks/figures/spin-boson4oqs.tex` (module schematic) and `talks/figures/wor
 - `awk 'length($0) > 80'`.
 - `mutool draw -F trace` before vs after: a whitespace/comment/order pass must give **0 differing
   lines** (filename aside); a real change should differ only where expected (list what).
+- **`trace` does not see shading or fill colours.** Its `<fill_shade>` carries no colour, so a
+  gradient change (e.g. dropping `top color`/`bottom color` on a `shade` path, or `outer color`)
+  leaves the trace byte-identical while the pixels differ (measured: 14 000 px, up to 125/255).
+  For any edit touching colour, shading or opacity, also render both PDFs (`mutool draw -r 200`)
+  and compare the PNGs pixel-wise; only then is a removal proven harmless.
+- A key equal to the default is redundant and can be dropped once the two checks agree: `draw =
+  none`, `align = center` on single-line nodes, `black` text on a default-black path (keep
+  `black` on a node riding a coloured path), `variable = \x` in `plot`, `line cap` already set by
+  `every path`, `shade` where `top`/`bottom color` already set it, `outer color = white` on a
+  shadow.  Keys whose value is on the page (a `minimum height`, an `inner xsep` on a box that is
+  fitted, an `anchor`, a `text depth` under a descender-free glyph, `text opacity` under a `fill
+  opacity`) are **not** redundant — test each one rather than deleting by inspection.
 - `mutool draw -F stext` for page box, ink extents and text presence (a clipped title shows as a
   missing word); `mutool draw -r 300` crops for the eye.
 - A tiny probe in a `$TMPDIR` copy printing `\pgfpointanchor{node}{south|north|center}` (and
